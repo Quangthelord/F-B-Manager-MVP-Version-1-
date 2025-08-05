@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F&B Team Scheduler - Custom Cursor Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            cursor: none;
+        }
+        
+        /* Custom Cursor */
+        .custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: all 0.1s ease;
+            transform: translate(-50%, -50%);
+        }
+        
+        .custom-cursor::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .custom-cursor::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.3;
+        }
+        
+        .custom-cursor.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: translate(-50%, -50%) scale(1.5);
+        }
+        
+        .custom-cursor.hover {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .custom-cursor.loading {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e9ecef;
+            z-index: 1000;
+            padding: 15px 0;
+        }
+        
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            cursor: pointer;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav-tab {
+            background: transparent;
+            color: #495057;
+            border: 2px solid #e9ecef;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .nav-tab:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #495057;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .show {
+            display: block;
+        }
+        
+        /* Schedule Table Styles */
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .schedule-table th,
+        .schedule-table td {
+            border: 1px solid #e9ecef;
+            padding: 12px;
+            text-align: center;
+            font-size: 12px;
+        }
+        
+        .schedule-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .schedule-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .staff-name {
+            background: #e8f5e8;
+            font-weight: 600;
+            text-align: left;
+            padding: 15px 12px;
+        }
+        
+        .shift-cell {
+            min-width: 80px;
+            height: 60px;
+            vertical-align: middle;
+        }
+        
+        .morning-shift {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .evening-shift {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+        
+        .off-day {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .leave-day {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="custom-cursor" id="cursor"></div>
+    
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <div class="logo">🍽️ F&B Manager</div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-view="dashboard">📊 Dashboard</button>
+                <button class="nav-tab" data-view="scheduler">📅 Scheduler</button>
+                <button class="nav-tab" data-view="staff">👥 Staff</button>
+                <button class="nav-tab" data-view="analytics">📈 Analytics</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div style="position: relative; cursor: pointer;">
+                    <div style="font-size: 1.2rem; color: #6c757d;">🔔</div>
+                    <div style="position: absolute; top: -5px; right: -5px; background: #f5576c; color: white; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600;">3</div>
+                </div>
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; cursor: pointer;">JD</div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view">
+            <div class="container">
+                <div class="header">
+                    <h1 class="title">F&B Team Dashboard</h1>
+                    <p class="subtitle">Comprehensive Overview & Quick Actions</p>
+                </div>
+                <div class="content">
+                    <div class="grid-3">
+                        <div class="section">
+                            <h2 class="section-title">Team Overview</h2>
+                            <div style="font-size: 2.5rem; font-weight: 700; color: #667eea; margin-bottom: 10px;">24</div>
+                            <div style="font-size: 0.9rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px;">Total Staff Members</div>
+                            <div style="width: 100%; height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; margin: 15px 0;">
+                                <div style="height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 4px; width: 95%;"></div>
+                            </div>
+                            <div style="font-size: 0.9rem; color: #6c757d;">95% Coverage Rate</div>
+                        </div>
+                        
+                        <div class="section">
+                            <h2 class="section-title">Scheduling Status</h2>
+                            <div style="font-size: 2.5rem; font-weight: 700; color: #667eea; margin-bottom: 10px;">168</div>
+                            <div style="font-size: 0.9rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px;">Shifts Scheduled This Week</div>
+                            <button class="btn" onclick="startProcessing('schedule generation')">Generate New Schedule</button>
+                        </div>
+                        
+                        <div class="section">
+                            <h2 class="section-title">Efficiency Score</h2>
+                            <div style="font-size: 2.5rem; font-weight: 700; color: #667eea; margin-bottom: 10px;">87%</div>
+                            <div style="font-size: 0.9rem; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px;">Overall Efficiency</div>
+                            <div style="width: 100%; height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; margin: 15px 0;">
+                                <div style="height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 4px; width: 87%;"></div>
+                            </div>
+                            <div style="font-size: 0.9rem; color: #6c757d;">Based on skill matching & coverage</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="section">
+                            <h2 class="section-title">Quick Actions</h2>
+                            <button class="btn" style="margin-bottom: 10px;" onclick="startProcessing('staff management')">Manage Staff</button>
+                            <button class="btn" style="margin-bottom: 10px;" onclick="startProcessing('constraints update')">Update Constraints</button>
+                            <button class="btn" onclick="startProcessing('schedule optimization')">Optimize Schedule</button>
+                        </div>
+                        
+                        <div class="section">
+                            <h2 class="section-title">Recent Activity</h2>
+                            <div style="margin-top: 20px;">
+                                <div style="padding: 10px 0; border-bottom: 1px solid #e9ecef; font-size: 0.9rem;">
+                                    <div>Schedule generated for next week</div>
+                                    <span style="color: #6c757d; font-size: 0.8rem;">2 hours ago</span>
+                                </div>
+                                <div style="padding: 10px 0; border-bottom: 1px solid #e9ecef; font-size: 0.9rem;">
+                                    <div>Staff member Sarah updated availability</div>
+                                    <span style="color: #6c757d; font-size: 0.8rem;">4 hours ago</span>
+                                </div>
+                                <div style="padding: 10px 0; border-bottom: 1px solid #e9ecef; font-size: 0.9rem;">
+                                    <div>VIP service requirements modified</div>
+                                    <span style="color: #6c757d; font-size: 0.8rem;">1 day ago</span>
+                                </div>
+                                <div style="padding: 10px 0; font-size: 0.9rem;">
+                                    <div>New staff member John added</div>
+                                    <span style="color: #6c757d; font-size: 0.8rem;">2 days ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scheduler View -->
+        <div id="scheduler-view" class="view hidden">
+            <div class="container">
+                <div class="header">
+                    <h1 class="title">F&B Team Scheduler</h1>
+                    <p class="subtitle">AI-Powered Staff Scheduling for Restaurant Excellence</p>
+                </div>
+                <div class="content">
+                    <div class="grid-2">
+                        <div class="section">
+                            <h2 class="section-title">Restaurant Requirements & Culture</h2>
+                            <div class="input-group">
+                                <label class="label">Working Culture & Labor Regulations</label>
+                                <textarea class="input" id="culture-input" placeholder="Describe your restaurant's working culture, labor regulations, overtime policies, break requirements, etc. (e.g., 'Standard 8-hour shifts, 30-minute lunch breaks, overtime after 40 hours/week, Vietnamese labor law compliance...')"></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label class="label">Area Requirements & Special Needs</label>
+                                <textarea class="input" id="area-input" placeholder="Describe requirements for different areas: VIP service, bar, kitchen, reception, etc. (e.g., 'VIP area needs 2 servers per shift, bar requires certified bartenders, kitchen needs minimum 3 staff...')"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="section">
+                            <h2 class="section-title">Weekly Requirements</h2>
+                            <div class="input-group">
+                                <label class="label">Daily Requirements & Special Events</label>
+                                <textarea class="input" id="weekly-input" placeholder="Enter specific requirements for this week: special events, VIP bookings, staff availability changes, etc. (e.g., 'Monday: VIP wedding reception needs 4 extra servers, Wednesday: staff meeting at 2 PM, Friday: large corporate booking...')"></textarea>
+                            </div>
+                            <button class="btn" onclick="generateSchedule()">Generate AI-Powered Schedule</button>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h2 class="section-title">Generated Weekly Schedule</h2>
+                        <div id="schedule-content">
+                            <div style="text-align: center; color: #6c757d; padding: 40px;">
+                                <p>Enter restaurant requirements and click "Generate AI-Powered Schedule" to create your detailed weekly schedule</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Staff View -->
+        <div id="staff-view" class="view hidden">
+            <div class="container">
+                <div class="header">
+                    <h1 class="title">Staff Management</h1>
+                    <p class="subtitle">Manage your team members and their skills</p>
+                </div>
+                <div class="content">
+                    <div class="grid-2">
+                        <div class="section">
+                            <h2 class="section-title">Current Staff</h2>
+                            <div class="card">
+                                <h3 style="font-size: 1.2rem; margin-bottom: 8px; color: #495057;">NGUYEN HUU DUNG</h3>
+                                <div style="color: #667eea; font-weight: 600; margin-bottom: 10px;">MGR - 01289</div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;">
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Management</span>
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">VIP Service</span>
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Team Leadership</span>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #6c757d;">
+                                    <strong>Experience:</strong> 8 years | <strong>Availability:</strong> Morning shifts preferred
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3 style="font-size: 1.2rem; margin-bottom: 8px; color: #495057;">PHAM THI THANH THIEN</h3>
+                                <div style="color: #667eea; font-weight: 600; margin-bottom: 10px;">AM - 0902 390 940 - 02345</div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;">
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Assistant Management</span>
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Customer Service</span>
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Inventory</span>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #6c757d;">
+                                    <strong>Experience:</strong> 5 years | <strong>Availability:</strong> All shifts available
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3 style="font-size: 1.2rem; margin-bottom: 8px; color: #495057;">NGO THANH BINH</h3>
+                                <div style="color: #667eea; font-weight: 600; margin-bottom: 10px;">SUP - 0365 882 011 - 02044</div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;">
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Supervision</span>
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Bar Management</span>
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Training</span>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #6c757d;">
+                                    <strong>Experience:</strong> 6 years | <strong>Availability:</strong> Evening shifts preferred
+                                </div>
+                            </div>
+                            <div class="card">
+                                <h3 style="font-size: 1.2rem; margin-bottom: 8px; color: #495057;">PHAM THI NGOC PHUNG</h3>
+                                <div style="color: #667eea; font-weight: 600; margin-bottom: 10px;">CAP - 0918.939.092 - 01741</div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;">
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">VIP Service</span>
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Wine Knowledge</span>
+                                    <span style="background: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 12px; font-size: 0.8rem;">Event Planning</span>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #6c757d;">
+                                    <strong>Experience:</strong> 7 years | <strong>Availability:</strong> Evening shifts only
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section">
+                            <h2 class="section-title">Add New Staff Member</h2>
+                            <div class="input-group">
+                                <label class="label">Full Name</label>
+                                <input type="text" class="input" style="min-height: auto;" placeholder="Enter full name">
+                            </div>
+                            <div class="input-group">
+                                <label class="label">Role & ID</label>
+                                <input type="text" class="input" style="min-height: auto;" placeholder="e.g., MGR - 01289, AM - 0902 390 940 - 02345">
+                            </div>
+                            <div class="input-group">
+                                <label class="label">Skills & Specializations</label>
+                                <textarea class="input" placeholder="e.g., VIP Service, Wine Knowledge, Customer Relations, Management, Bar Skills"></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label class="label">Availability & Preferences</label>
+                                <input type="text" class="input" style="min-height: auto;" placeholder="e.g., Morning shifts preferred, Evening only, All shifts available">
+                            </div>
+                            <div class="input-group">
+                                <label class="label">Experience & Notes</label>
+                                <input type="text" class="input" style="min-height: auto;" placeholder="e.g., 5 years experience, Special dietary knowledge, Language skills">
+                            </div>
+                            <button class="btn" onclick="startProcessing('staff addition')">Add Staff Member</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analytics View -->
+        <div id="analytics-view" class="view hidden">
+            <div class="container">
+                <div class="header">
+                    <h1 class="title">Analytics</h1>
+                    <p class="subtitle">Advanced analytics and reporting features</p>
+                </div>
+                <div class="content">
+                    <div class="section">
+                        <h2 class="section-title">Coming Soon</h2>
+                        <p style="text-align: center; color: #6c757d; padding: 40px;">
+                            Advanced analytics features are under development...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading">
+        <div class="spinner"></div>
+        <h3 id="loading-text">Processing...</h3>
+    </div>
+    
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        let isProcessing = false;
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        
+        // Handle cursor states
+        document.addEventListener('mouseover', (e) => {
+            const target = e.target;
+            if (target.classList.contains('input') || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+                cursor.classList.add('active');
+            } else if (target.classList.contains('btn') || target.tagName === 'BUTTON') {
+                cursor.classList.add('hover');
+            } else {
+                cursor.classList.remove('active', 'hover');
+            }
+        });
+        
+        // Navigation
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const views = document.querySelectorAll('.view');
+        
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const viewName = tab.getAttribute('data-view');
+                
+                // Update active tab
+                navTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show corresponding view
+                views.forEach(view => view.classList.add('hidden'));
+                document.getElementById(viewName + '-view').classList.remove('hidden');
+            });
+        });
+        
+        // Processing function
+        function startProcessing(action) {
+            isProcessing = true;
+            cursor.classList.add('loading');
+            
+            const loadingOverlay = document.getElementById('loading-overlay');
+            const loadingText = document.getElementById('loading-text');
+            
+            loadingText.textContent = `Processing ${action}...`;
+            loadingOverlay.classList.add('show');
+            
+            setTimeout(() => {
+                isProcessing = false;
+                cursor.classList.remove('loading');
+                loadingOverlay.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Generate Schedule function
+        function generateSchedule() {
+            const cultureInput = document.getElementById('culture-input').value;
+            const areaInput = document.getElementById('area-input').value;
+            const weeklyInput = document.getElementById('weekly-input').value;
+            
+            if (!cultureInput || !areaInput || !weeklyInput) {
+                alert('Please fill in all required fields before generating schedule');
+                return;
+            }
+            
+            startProcessing('AI schedule generation');
+            
+            setTimeout(() => {
+                const scheduleContent = document.getElementById('schedule-content');
+                scheduleContent.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="color: #495057; margin-bottom: 10px;">Week of March 3-9, 2025</h3>
+                        <div style="background: #fff3cd; padding: 10px; border-radius: 8px; margin-bottom: 15px;">
+                            <strong>Special Notes:</strong> VIP wedding reception Monday, Staff meeting Wednesday 2 PM, Large corporate booking Friday
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="schedule-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 200px;">Staff Name & ID</th>
+                                    <th>MON<br>3-Mar-25</th>
+                                    <th>TUE<br>4-Mar-25</th>
+                                    <th>WED<br>5-Mar-25</th>
+                                    <th>THU<br>6-Mar-25</th>
+                                    <th>FRI<br>7-Mar-25</th>
+                                    <th>SAT<br>8-Mar-25</th>
+                                    <th>SUN<br>9-Mar-25</th>
+                                    <th>PH</th>
+                                    <th>AL</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="staff-name">1. NGUYEN HUU DUNG<br>MGR - 01289</td>
+                                    <td class="shift-cell off-day">OFF 4</td>
+                                    <td class="shift-cell morning-shift">7:30</td>
+                                    <td class="shift-cell morning-shift">7:30</td>
+                                    <td class="shift-cell morning-shift">7:30</td>
+                                    <td class="shift-cell morning-shift">7:30</td>
+                                    <td class="shift-cell morning-shift">7:30</td>
+                                    <td class="shift-cell evening-shift">11:00-15:00</td>
+                                    <td>1</td>
+                                    <td>3.5</td>
+                                </tr>
+                                <tr>
+                                    <td class="staff-name">2. PHAM THI THANH THIEN<br>AM - 0902 390 940 - 02345</td>
+                                    <td class="shift-cell morning-shift">7:00</td>
+                                    <td class="shift-cell off-day">OFF 1</td>
+                                    <td class="shift-cell evening-shift">14:30</td>
+                                    <td class="shift-cell evening-shift">14:30</td>
+                                    <td class="shift-cell evening-shift">14:30</td>
+                                    <td class="shift-cell evening-shift">14:30</td>
+                                    <td class="shift-cell off-day">OFF 2<br>Book</td>
+                                    <td>1</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td class="staff-name">3. NGO THANH BINH<br>SUP - 0365 882 011 - 02044</td>
+                                    <td class="shift-cell morning-shift">6:30-10:30</td>
+                                    <td class="shift-cell evening-shift">17:00</td>
+                                    <td class="shift-cell off-day">OFF 2</td>
+                                    <td class="shift-cell off-day">OFF 3</td>
+                                    <td class="shift-cell off-day">OFF 4</td>
+                                    <td class="shift-cell off-day">OFF 5</td>
+                                    <td class="shift-cell morning-shift">6:30-10:30<br>17:00</td>
+                                    <td>4</td>
+                                    <td>4.8</td>
+                                </tr>
+                                <tr>
+                                    <td class="staff-name">4. PHAM THI NGOC PHUNG<br>CAP - 0918.939.092 - 01741</td>
+                                    <td class="shift-cell leave-day" colspan="7" style="text-align: center; font-weight: bold;">MATERNITY LEAVE</td>
+                                    <td></td>
+                                    <td>3.3</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 20px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                        <h4 style="color: #155724; margin-bottom: 10px;">AI-Generated Schedule Notes:</h4>
+                        <ul style="color: #155724; font-size: 14px;">
+                            <li>Monday: Extra staff assigned for VIP wedding reception</li>
+                            <li>Wednesday: Reduced staff during staff meeting hours</li>
+                            <li>Friday: Maximum coverage for corporate booking</li>
+                            <li>Weekend: Balanced coverage with senior staff</li>
+                            <li>Compliance: All labor regulations and break requirements met</li>
+                        </ul>
+                    </div>
+                `;
+            }, 4000);
+        }
+        
+        // Touch device detection
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+            cursor.style.display = 'none';
+            document.body.style.cursor = 'auto';
+        }
+    </script>
+</body>
+</html> 
