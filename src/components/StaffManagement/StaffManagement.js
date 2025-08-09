@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useCursorContext } from '../../hooks/useCursorContext';
 
 const Container = styled.div`
   min-height: 100vh;
@@ -72,9 +71,7 @@ const StaffCard = styled(motion.div)`
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   
-  &.staff-card {
-    cursor: pointer;
-  }
+
 `;
 
 const StaffName = styled.h3`
@@ -127,9 +124,7 @@ const Button = styled(motion.button)`
     box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
   }
   
-  &.btn {
-    cursor: pointer;
-  }
+
 `;
 
 const Input = styled.input`
@@ -145,9 +140,7 @@ const Input = styled.input`
     border-color: #667eea;
   }
   
-  &.input {
-    cursor: text;
-  }
+
 `;
 
 const TextArea = styled.textarea`
@@ -165,9 +158,7 @@ const TextArea = styled.textarea`
     border-color: #667eea;
   }
   
-  &.input {
-    cursor: text;
-  }
+
 `;
 
 const Label = styled.label`
@@ -178,7 +169,6 @@ const Label = styled.label`
 `;
 
 const StaffManagement = () => {
-  const { startProcessing } = useCursorContext();
   const [staff, setStaff] = useState([
     {
       id: 1,
@@ -228,33 +218,29 @@ const StaffManagement = () => {
       return;
     }
 
-    startProcessing('Adding new staff member...');
+    const skillsArray = newStaff.skills.split(',').map(skill => skill.trim());
+    const newStaffMember = {
+      id: staff.length + 1,
+      name: newStaff.name,
+      role: newStaff.role,
+      skills: skillsArray,
+      availability: newStaff.availability,
+      experience: newStaff.experience
+    };
     
-    setTimeout(() => {
-      const skillsArray = newStaff.skills.split(',').map(skill => skill.trim());
-      const newStaffMember = {
-        id: staff.length + 1,
-        name: newStaff.name,
-        role: newStaff.role,
-        skills: skillsArray,
-        availability: newStaff.availability,
-        experience: newStaff.experience
-      };
-      
-      setStaff([...staff, newStaffMember]);
-      setNewStaff({
-        name: '',
-        role: '',
-        skills: '',
-        availability: '',
-        experience: ''
-      });
-    }, 1500);
+    setStaff([...staff, newStaffMember]);
+    setNewStaff({
+      name: '',
+      role: '',
+      skills: '',
+      availability: '',
+      experience: ''
+    });
   };
 
   const handleStaffClick = (staffMember) => {
-    startProcessing(`Loading ${staffMember.name}'s details...`);
     // Handle staff member selection
+    console.log(`Loading ${staffMember.name}'s details...`);
   };
 
   return (
@@ -272,7 +258,7 @@ const StaffManagement = () => {
               {staff.map((member, index) => (
                 <StaffCard
                   key={member.id}
-                  className="staff-card"
+
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
@@ -302,7 +288,7 @@ const StaffManagement = () => {
             <Label htmlFor="name">Full Name</Label>
             <Input
               id="name"
-              className="input"
+
               type="text"
               placeholder="Enter full name"
               value={newStaff.name}
@@ -312,7 +298,7 @@ const StaffManagement = () => {
             <Label htmlFor="role">Role</Label>
             <Input
               id="role"
-              className="input"
+
               type="text"
               placeholder="e.g., VIP Server, Bar Manager, Kitchen Staff"
               value={newStaff.role}
@@ -322,7 +308,7 @@ const StaffManagement = () => {
             <Label htmlFor="skills">Skills (comma-separated)</Label>
             <TextArea
               id="skills"
-              className="input"
+
               placeholder="e.g., VIP Service, Wine Knowledge, Customer Relations"
               value={newStaff.skills}
               onChange={(e) => setNewStaff({...newStaff, skills: e.target.value})}
@@ -331,7 +317,7 @@ const StaffManagement = () => {
             <Label htmlFor="availability">Availability</Label>
             <Input
               id="availability"
-              className="input"
+
               type="text"
               placeholder="e.g., Evening shifts preferred"
               value={newStaff.availability}
@@ -341,7 +327,7 @@ const StaffManagement = () => {
             <Label htmlFor="experience">Experience</Label>
             <Input
               id="experience"
-              className="input"
+
               type="text"
               placeholder="e.g., 5 years"
               value={newStaff.experience}
@@ -349,7 +335,7 @@ const StaffManagement = () => {
             />
 
             <Button
-              className="btn"
+
               onClick={handleAddStaff}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}

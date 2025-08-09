@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import { useCursorContext } from '../../hooks/useCursorContext';
 
 const DashboardContainer = styled.div`
   min-height: 100vh;
@@ -106,9 +105,7 @@ const QuickActionButton = styled(motion.button)`
     box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
   }
   
-  &.btn {
-    cursor: pointer;
-  }
+
 `;
 
 const ProgressBar = styled.div`
@@ -148,7 +145,6 @@ const ActivityTime = styled.span`
 `;
 
 const Dashboard = () => {
-  const { startProcessing } = useCursorContext();
   const [activeTab, setActiveTab] = useState('overview');
 
   // Mock data for dashboard
@@ -167,11 +163,8 @@ const Dashboard = () => {
   ];
 
   const handleQuickAction = (action) => {
-    startProcessing(`Processing ${action}...`);
-    // Simulate processing
-    setTimeout(() => {
-      // Handle action completion
-    }, 2000);
+    // Handle action completion
+    console.log(`Processing ${action}...`);
   };
 
   return (
@@ -210,7 +203,7 @@ const Dashboard = () => {
             <StatNumber>{stats.scheduledShifts}</StatNumber>
             <StatLabel>Shifts Scheduled This Week</StatLabel>
             <QuickActionButton
-              className="btn"
+
               onClick={() => handleQuickAction('schedule generation')}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
@@ -244,7 +237,7 @@ const Dashboard = () => {
           >
             <CardTitle>Quick Actions</CardTitle>
             <QuickActionButton
-              className="btn"
+
               onClick={() => handleQuickAction('staff management')}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
@@ -253,7 +246,7 @@ const Dashboard = () => {
               Manage Staff
             </QuickActionButton>
             <QuickActionButton
-              className="btn"
+
               onClick={() => handleQuickAction('constraints update')}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
@@ -262,7 +255,7 @@ const Dashboard = () => {
               Update Constraints
             </QuickActionButton>
             <QuickActionButton
-              className="btn"
+
               onClick={() => handleQuickAction('schedule optimization')}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}

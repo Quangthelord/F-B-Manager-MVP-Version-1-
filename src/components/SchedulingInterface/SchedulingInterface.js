@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useCursorContext } from '../../hooks/useCursorContext';
 
 const Container = styled.div`
   min-height: 100vh;
@@ -202,8 +201,6 @@ const SchedulingInterface = () => {
   const [schedule, setSchedule] = useState(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  
-  const { startProcessing, stopProcessing } = useCursorContext();
 
   // Mock LLM processing function
   const processSchedule = async () => {
@@ -212,7 +209,6 @@ const SchedulingInterface = () => {
       return;
     }
 
-    startProcessing('Generating optimal schedule...');
     setError('');
     setSuccess('');
 
@@ -241,8 +237,6 @@ const SchedulingInterface = () => {
       setSuccess('Schedule generated successfully!');
     } catch (err) {
       setError('Failed to generate schedule. Please try again.');
-    } finally {
-      stopProcessing();
     }
   };
 
@@ -266,7 +260,7 @@ const SchedulingInterface = () => {
               <Label htmlFor="staff-input">Staff Details & Skills</Label>
               <Input
                 id="staff-input"
-                className="input"
+
                 placeholder="Enter staff details and skills (e.g., 'Employee A is skilled at serving VIPs, works evening shifts. Employee B has bar experience, prefers morning shifts...')"
                 value={staffInput}
                 onChange={(e) => setStaffInput(e.target.value)}
@@ -277,7 +271,7 @@ const SchedulingInterface = () => {
               <Label htmlFor="constraints-input">Constraints & Preferences</Label>
               <Input
                 id="constraints-input"
-                className="input"
+
                 placeholder="Enter scheduling constraints (e.g., 'Need 2 VIP servers per evening shift. Bar staff must have certification. Kitchen needs 3 people minimum...')"
                 value={constraintsInput}
                 onChange={(e) => setConstraintsInput(e.target.value)}
@@ -285,7 +279,7 @@ const SchedulingInterface = () => {
             </InputGroup>
 
             <Button
-              className="btn"
+
               onClick={processSchedule}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
@@ -323,7 +317,7 @@ const SchedulingInterface = () => {
                         {shift.morning.map((staff, idx) => (
                           <StaffCard
                             key={idx}
-                            className="staff-card"
+
                             whileHover={{ scale: 1.01 }}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -340,7 +334,7 @@ const SchedulingInterface = () => {
                         {shift.evening.map((staff, idx) => (
                           <StaffCard
                             key={idx}
-                            className="staff-card"
+
                             whileHover={{ scale: 1.01 }}
                             onClick={(e) => {
                               e.stopPropagation();

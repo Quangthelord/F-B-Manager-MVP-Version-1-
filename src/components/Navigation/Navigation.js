@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import { useCursorContext } from '../../hooks/useCursorContext';
 
 const NavContainer = styled.div`
   position: fixed;
@@ -56,9 +55,7 @@ const NavTab = styled(motion.button)`
     transform: translateY(-2px);
   }
   
-  &.btn {
-    cursor: pointer;
-  }
+
 `;
 
 const UserSection = styled.div`
@@ -116,14 +113,10 @@ const NotificationIcon = styled.div`
 `;
 
 const Navigation = ({ activeView, onViewChange }) => {
-  const { startProcessing } = useCursorContext();
   const [notifications] = useState(3);
 
   const handleTabClick = (view) => {
-    startProcessing(`Loading ${view}...`);
-    setTimeout(() => {
-      onViewChange(view);
-    }, 500);
+    onViewChange(view);
   };
 
   const tabs = [
@@ -146,7 +139,7 @@ const Navigation = ({ activeView, onViewChange }) => {
               key={tab.id}
               active={activeView === tab.id}
               onClick={() => handleTabClick(tab.id)}
-              className="btn"
+
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >

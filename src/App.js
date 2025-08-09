@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { CursorProvider } from './hooks/useCursorContext';
-import CursorProviderComponent from './components/CustomCursor/CursorProvider';
 import Navigation from './components/Navigation/Navigation';
 import Dashboard from './components/Dashboard/Dashboard';
 import SchedulingInterface from './components/SchedulingInterface/SchedulingInterface';
@@ -28,16 +26,12 @@ function App() {
   };
 
   return (
-    <CursorProvider>
-      <CursorProviderComponent>
-        <div className="App">
-          <Navigation activeView={activeView} onViewChange={setActiveView} />
-          <div style={{ paddingTop: '80px' }}>
-            {renderActiveView()}
-          </div>
-        </div>
-      </CursorProviderComponent>
-    </CursorProvider>
+    <div className="App">
+      <Navigation activeView={activeView} onViewChange={setActiveView} />
+      <div style={{ paddingTop: '80px' }}>
+        {renderActiveView()}
+      </div>
+    </div>
   );
 }
 
